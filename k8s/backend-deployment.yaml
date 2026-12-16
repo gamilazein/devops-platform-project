@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend # a tag on the Deployment itself: "this Deployment belongs to the backend app." Not on the pods, not required
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend # find the pods: my pods are the ones wearing app: backend; count those
+  template:
+    metadata:
+      labels:
+        app: backend # put the tag on each new pod: every pod I create gets app: backend
+    spec:
+      containers:
+        - name: backend
+          image: backend:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          resources:
+            requests: #minimum reserved for the container (used by the scheduler)
+              cpu: 50m    #50 millicore 0.05 of one CPU core (a quarter)
+              memory: 64Mi #reserve 64 MB of memory
+            limits:    # maximum the container may ever use
+              cpu: 250m    #250 milicore, never use more than a quarter of a core
+              memory: 128Mi   #never use more than 128 MB, or the container is killed
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3

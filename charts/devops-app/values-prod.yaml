@@ -1,0 +1,8 @@
+backend:
+  replicas: 3
+frontend:
+  replicas: 2
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi

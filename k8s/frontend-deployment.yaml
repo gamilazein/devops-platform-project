@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: frontend:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom: # load environment variables from a ConfigMap, in this case the backend URL
+            - configMapRef:
+                name: frontend-config
+          resources: #the container's CPU and memory settings
+            requests:  # # minimum reserved for the container (used by the scheduler)
+              cpu: 50m   #50 millicore 0.05 of one CPU core (a)
+              memory: 64Mi   #reserve 64 MB of memory
+            limits:   ## maximum the container may ever use
+              cpu: 250m    #250 milicore, never use more than a quarter of a core
+              memory: 128Mi   #never use more than 128 MB, or the container is killed
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3

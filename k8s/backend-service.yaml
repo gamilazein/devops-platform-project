@@ -1,0 +1,10 @@
+apiVersion: v1 #fixed value for kind service
+kind: Service
+metadata:
+  name: backend #the service's NAME, this becomes the address, others pods reach it at http://backend:8000
+spec:
+  selector:
+    app: backend #THE CONNECTION, this is what tells the service which pod to connect to Service sends traffic to: the ones labeled app: backend
+  ports:
+    - port: 8000 #the door on the service
+      targetPort: 8000 #the door on the pod

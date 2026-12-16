@@ -1,0 +1,6 @@
+apiVersion: v2 #the chart format (fixed value for Helm 3 and 4)
+name: devops-app
+description: Frontend and backend services for the DevOps platform project
+type: application
+version: 0.1.0  #the chart's version (the package)
+appVersion: "v1" #the version of the app inside (our images are v1)
