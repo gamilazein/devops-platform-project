@@ -1,6 +1,7 @@
 # Backend service: a tiny web API that returns some data.
-from fastapi import FastAPI
 import random
+
+from fastapi import FastAPI
 
 app = FastAPI()
 

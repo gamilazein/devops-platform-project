@@ -1,5 +1,7 @@
-from fastapi.testclient import TestClient  # FastAPI's tool to call the app without starting a server
-from app import app                        # the app object from backend/app.py
+from app import app  # the app object from backend/app.py
+from fastapi.testclient import (
+    TestClient,  # FastAPI's tool to call the app without starting a server
+)
 
 client = TestClient(app)                   # a fake browser connected to the app
 

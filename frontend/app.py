@@ -1,5 +1,6 @@
 # Frontend service: receives the user's request, then asks the backend for data.
 import os
+
 import httpx
 from fastapi import FastAPI
 
