@@ -13,4 +13,4 @@ def health():
 @app.get("/data")
 def data():
     # Pretend this is real data from a database
-    return {"message": "Hello from the backend!", "number": random.randint(1, 100)}
+    return {"message": "Hello from the backend!", "lucky_number": random.randint(1, 100)}
