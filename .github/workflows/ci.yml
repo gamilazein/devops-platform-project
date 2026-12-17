@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]    #trigger the workflow on pull requests to the main branch 
+  push:                 #trigger the workflow on pushes to the main branch
+    branches: [main]
+
+jobs:    #job 1 
+  test:
+    name: Lint and test  #lint = reads the code without running it and finds mistakes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4  # every job starts on a brand-new machine with nothing on it and "checkout" downloads ur repo
+      - name: Set up Python
+        uses: actions/setup-python@v5  #install Python on the machine
+        with:
+          python-version: "3.12"
+
+      - name: Install packages
+        run: pip install -r backend/requirements.txt -r frontend/requirements.txt pytest ruff #installs your apps' packages
+
+      - name: Lint the Python code  #lint = reads the code without running it and finds mistakes: unused imports, undefined names, syntax errors
+        run: ruff check backend frontend #cchecks that Python code has no obvious mistakes (unused imports, undefined names, syntax errors)
+
+      - name: Test the backend  #go into backend/ and run the tests.
+        working-directory: backend
+        run: pytest -v   #checks the app actually answers correctly (/health, /data) -v = verbose: lists every test with PASSED/FAILED
+
+      - name: Test the frontend     #go into frontend/ and run the test
+        working-directory: frontend 
+        run: pytest -v   #checks the app actually answers correctly (/health, /data)-v = verbose: lists every test with PASSED/FAILED
+
+  build-and-scan:  # this job wait for test #job 2
+    name: Build and scan images
+    runs-on: ubuntu-latest
+    needs: test  #"wait for the job called test". That's the first job ("Lint and test"). build-and-scan only starts if lint and tests passed. It has nothing to do with the image. No point building broken code
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Build the backend image
+        run: docker build -t backend:ci ./backend   #build the image, ./backend = the folder with the Dockerfile.
+
+      - name: Build the frontend image
+        run: docker build -t frontend:ci ./frontend   #build the image, ./backend = the folder with the Dockerfile
+
+      - name: Scan the backend image   
+        uses: aquasecurity/trivy-action@v0.36.0   #Trivy = a security scanner.no critical known vulnerabilities in the images
+        with:
+          image-ref: backend:ci
+          severity: CRITICAL   #only care about the most serious ones
+          ignore-unfixed: true  #skip and don't report any vulnerabilities that have no fix yet 
+          exit-code: "1"  #if it finds any → the step fails → ✗
+
+      - name: Scan the frontend image
+        uses: aquasecurity/trivy-action@v0.36.0 # Trivy = a security scanner. It lists every package inside the image and compares them with a database of known vulnerabilities (CVEs)
+        with:
+          image-ref: frontend:ci
+          severity: CRITICAL #only care about the most serious ones
+          ignore-unfixed: true  #skip vulnerabilities that have no fix yet
+          exit-code: "1"   #if it finds any → the step fails → ✗
+
+  helm: #job 3 # runs at the same time with test on two seperate machines
+    name: Check the Helm chart
+    runs-on: ubuntu-latest 
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4  #the machine starts with a clean (empty) copy of the repository
+      - name: Install Helm
+        uses: azure/setup-helm@v4  #install Helm on the machine
+
+      - name: Lint the chart
+        run: helm lint charts/devops-app  #the same check you ran by hand
+
+      - name: Render the chart with prod values
+        run: helm template devops charts/devops-app -f charts/devops-app/values-prod.yaml #it fills the templates with values.yaml + prod on top. If the prod file broke the templates, it fails here
+
+     #run: = a command you write yourself (like typing in the terminal; the machine is Linux).
+     #uses: = a ready-made action someone published on GitHub. @v4 = which version.
