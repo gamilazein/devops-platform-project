@@ -1,0 +1,5 @@
+backend:
+  image: 299284685614.dkr.ecr.eu-north-1.amazonaws.com/devops-platform/backend    # ECR address of the backend image
+frontend:
+  image: 299284685614.dkr.ecr.eu-north-1.amazonaws.com/devops-platform/frontend   # ECR address of the frontend image
+  serviceType: LoadBalancer                                                        # make the frontend reachable from the internet
